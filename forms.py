@@ -27,6 +27,7 @@ class VisitorForm(FlaskForm):
         choices=[
             ("Repair", "Repairing a bike"),
             ("Earn-a-Bike", "Earn-a-Bike session"),
+            ("Work trade for bike", "Work trade - Bike"),
             ("Info", "Getting info / Just curious"),
             ("Purchase bike or parts", "Purchasing bike or parts"),
             ("Donate bike or parts", "Donating bike or parts"),

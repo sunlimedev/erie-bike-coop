@@ -5,9 +5,9 @@
 
 
 from flask_wtf import FlaskForm
-from wtforms import Form, TimeField, FormField, FieldList, FloatField
+from wtforms import Form, TimeField, FormField, FieldList, FloatField, BooleanField
 from wtforms.widgets.core import CheckboxInput, ListWidget
-from wtforms.validators import InputRequired, Optional, NumberRange, Regexp
+from wtforms.validators import InputRequired, Optional, NumberRange, Regexp, DataRequired
 from wtforms.fields import StringField, EmailField, RadioField, SubmitField, IntegerField, PasswordField, SelectMultipleField, TelField
 
 
@@ -43,6 +43,14 @@ class VisitorForm(FlaskForm):
         label="Note",
         validators=[Optional()],
         render_kw={"placeholder": "optional"}
+    )
+    safety = BooleanField(
+        "I am aware of the risks of a communal space with tools available for public use and agree to conduct myself responsibly.",
+        validators=[InputRequired(message="Please review the statements at the bottom of the form.")]
+    )
+    liability = BooleanField(
+        "I do not hold the Erie Bike Cooperative or its volunteers responsible for any personal injury in my role as visitor or volunteer on the premises.",
+        validators=[InputRequired(message="Please review the statements at the bottom of the form.")]
     )
     submit = SubmitField(
         label="Done"
@@ -80,6 +88,14 @@ class VolunteerSignInForm(FlaskForm):
         label="Note",
         validators=[Optional()],
         render_kw={"placeholder": "optional"}
+    )
+    safety = BooleanField(
+        "I am aware of the risks of a communal space with tools available for public use and agree to conduct myself responsibly.",
+        validators=[InputRequired(message="Please review the statements at the bottom of the form.")]
+    )
+    liability = BooleanField(
+        "I do not hold the Erie Bike Cooperative or its volunteers responsible for any personal injury in my role as visitor or volunteer on the premises.",
+        validators=[InputRequired(message="Please review the statements at the bottom of the form.")]
     )
     submit = SubmitField(
         label="Done"
@@ -155,6 +171,14 @@ class VolunteerAddForm(FlaskForm):
         label="Note",
         validators=[Optional()],
         render_kw={"placeholder": "optional"}
+    )
+    safety = BooleanField(
+        "I am aware of the risks of a communal space with tools available for public use and agree to conduct myself responsibly.",
+        validators=[InputRequired(message="Please review the statements at the bottom of the form.")]
+    )
+    liability = BooleanField(
+        "I do not hold the Erie Bike Cooperative or its volunteers responsible for any personal injury in my role as visitor or volunteer on the premises.",
+        validators=[InputRequired(message="Please review the statements at the bottom of the form.")]
     )
     submit = SubmitField(
         label="Done"

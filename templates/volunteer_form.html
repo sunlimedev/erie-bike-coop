@@ -51,6 +51,16 @@
                     {{ form.note.label(class_="font-semibold text-2xl pb-1") }}
                     {{ form.note(class_="border-2 border-gray-400 bg-gray-100 p-3 text-xl rounded-lg") }}
                 </div>
+                <!-- safety -->
+                <div class="flex items-center gap-3 text-gray-700">
+                    {{ form.safety(class_="shrink-0 cursor-pointer select-none size-8") }}
+                    {{ form.safety.label(class_="cursor-pointer select-none text-xl pb-1") }}
+                </div>
+                <!-- liability -->
+                <div class="flex items-center gap-3 text-gray-700">
+                    {{ form.liability(class_="shrink-0 cursor-pointer select-none size-8") }}
+                    {{ form.liability.label(class_="cursor-pointer select-none text-xl pb-1") }}
+                </div>
                 <!-- cancel and submit -->
                 <div class="grid grid-cols-2 gap-3">
                     <a href="{{ url_for('volunteer_options') }}" class="font-semibold rounded-lg text-orange-600 text-center p-3 border-2 border-orange-600 text-xl hover:bg-gray-200">
@@ -73,6 +83,8 @@
         const nameInput = document.getElementById('name');
         const numberInput = document.getElementById('number');
         const reasonRadios = document.querySelectorAll('input[name="reason"]');
+        const safety = document.getElementById('safety');
+        const liability = document.getElementById('liability');
         const submitBtn = document.getElementById('submit');
 
         // check if submit should be allowed
@@ -82,12 +94,22 @@
             const isReasonSelected = Array.from(reasonRadios).some(radio => radio.checked);
             const isNumberFilled = numberInput.value !== '' && !isNaN(numberInput.value) && Number(numberInput.value) > 0;
 
-            if((isNameFilled && isReasonSelected) || isNumberFilled)
+            if(isNameFilled && isReasonSelected && safety.checked && liability.checked)
             {
                 submitBtn.classList.remove('invisible');
                 reasonRadios.forEach(radio =>
                 {
                     radio.required = false;
+                });
+            }
+            else if(isNumberFilled)
+            {
+                submitBtn.classList.remove('invisible');
+                reasonRadios.forEach(radio =>
+                {
+                    radio.required = false;
+                    safety.required = false;
+                    liability.required = false;
                 });
             }
             else
@@ -96,6 +118,8 @@
                 reasonRadios.forEach(radio =>
                 {
                     radio.required = true;
+                    safety.required = true;
+                    liability.required = true;
                 });
             }
         }
@@ -121,6 +145,8 @@
         });
 
         reasonRadios.forEach(radio => radio.addEventListener('change', checkInputs));
+        safety.addEventListener('input', checkInputs);
+        liability.addEventListener('input', checkInputs);
 
         checkInputs();
     </script>

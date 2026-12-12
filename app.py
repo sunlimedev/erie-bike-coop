@@ -24,6 +24,7 @@ from config import DEBUG_HOST, DEBUG_PORT, DATE_FORMAT, DATETIME_FORMAT, FLASK_S
 from database import get_db, get_db_readonly, get_saved_volunteers, get_visitors, get_sign_out_list, get_volunteers, get_dates_with_logs
 from forms import VisitorForm, VolunteerSignInForm, AdminLogInForm, VolunteerSignOutForm, VolunteerAddForm, MultiDateSelectForm, SingleDateSelectForm, DataEditForm
 
+
 # ------------------ flask config --------------------------------------------------------------------------------------
 
 
@@ -136,6 +137,8 @@ def volunteer_form():
         # don't validate reason if unnecessary
         if request.method == "POST" and request.form.get("number", "").strip():
             form.reason.validators = [Optional()]
+            form.safety.validators = [Optional()]
+            form.liability.validators = [Optional()]
 
     if form.validate_on_submit():
         # get submission timestamp
@@ -490,6 +493,14 @@ def volunteer_add():
 
     # GET
     return render_template("volunteer_add.html", form=form, volunteer_pairs=sorted(volunteer_pairs))
+
+
+# TODO: finish this
+# log offsite data
+@app.route("/admin/offsite", methods=["GET", "POST"])
+@login_required
+def offsite():
+    return redirect(url_for("admin_panel"))
 
 
 # ------------------ API routes ----------------------------------------------------------------------------------------

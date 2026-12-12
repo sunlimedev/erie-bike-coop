@@ -43,6 +43,16 @@
             {{ form.note.label(class_="font-semibold text-2xl pb-1") }}
             {{ form.note(class_="border-2 border-gray-400 bg-gray-100 p-3 text-xl rounded-lg") }}
         </div>
+        <!-- safety -->
+        <div class="flex items-center gap-3 text-gray-700">
+            {{ form.safety(class_="shrink-0 cursor-pointer select-none size-8") }}
+            {{ form.safety.label(class_="cursor-pointer select-none text-xl pb-1") }}
+        </div>
+        <!-- liability -->
+        <div class="flex items-center gap-3 text-gray-700">
+            {{ form.liability(class_="shrink-0 cursor-pointer select-none size-8") }}
+            {{ form.liability.label(class_="cursor-pointer select-none text-xl pb-1") }}
+        </div>
         <!-- cancel and submit -->
         <div class="grid grid-cols-2 gap-3">
             <a href="{{ url_for('greeter') }}" class="font-semibold rounded-lg text-orange-600 text-center p-3 border-2 border-orange-600 text-xl hover:bg-gray-200">
@@ -57,6 +67,8 @@
     <script>
         const name = document.getElementById('name');
         const reason = document.querySelectorAll('input[name="reason"]');
+        const safety = document.getElementById('safety');
+        const liability = document.getElementById('liability');
         const submit = document.getElementById('submit');
 
         function checkInputs()
@@ -64,7 +76,7 @@
             const isNameFilled = name.value.trim() !== '';
             const isReasonSelected = Array.from(reason).some(radio => radio.checked);
 
-            if (isNameFilled && isReasonSelected)
+            if (isNameFilled && isReasonSelected && safety.checked && liability.checked)
             {
                 submit.classList.remove('invisible');
             }
@@ -76,6 +88,8 @@
 
         name.addEventListener('input', checkInputs);
         reason.forEach(radio => radio.addEventListener('change', checkInputs));
+        safety.addEventListener('input', checkInputs);
+        liability.addEventListener('input', checkInputs);
 
         checkInputs();
     </script>

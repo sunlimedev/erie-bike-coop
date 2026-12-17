@@ -157,10 +157,40 @@ def create_db(db: Path):
     """
     cur.execute(volunteer_log_statement)
 
+    # create offsite log table
+    offsite_log_statement = f"""
+        CREATE TABLE offsite_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL,
+            location TEXT NOT NULL,
+            hours REAL NOT NULL,
+            bikes INTEGER NOT NULL,
+            services INTEGER NOT NULL,
+            note TEXT
+        );
+    """
+    cur.execute(offsite_log_statement)
+
     # commit changes and close
     con.commit()
     cur.close()
     con.close()
+
+
+# get a list with names of tables in db (excluding internal sqlite ones)
+def get_db_tables():
+    # create table list
+    tables = []
+
+    with get_db_readonly() as (con, cur):
+        cur.execute("SELECT * FROM pragma_table_list();")
+
+        # extract the custom tables
+        for row in cur.fetchall():
+            if not row["name"].startswith("sqlite_"):
+                tables.append(row["name"])
+
+    return tables
 
 
 # pull visitor data from optional range, defaults to today's data only

@@ -5,9 +5,9 @@
 
 
 from flask_wtf import FlaskForm
-from wtforms import Form, TimeField, FormField, FieldList, FloatField, BooleanField
+from wtforms import Form, TimeField, FormField, FieldList, FloatField, BooleanField, DateField
 from wtforms.widgets.core import CheckboxInput, ListWidget
-from wtforms.validators import InputRequired, Optional, NumberRange, Regexp, DataRequired
+from wtforms.validators import InputRequired, Optional, NumberRange, Regexp
 from wtforms.fields import StringField, EmailField, RadioField, SubmitField, IntegerField, PasswordField, SelectMultipleField, TelField
 
 
@@ -161,7 +161,7 @@ class VolunteerAddForm(FlaskForm):
         validators = [
             Optional(),
             Regexp(
-                r'^\+?1?\s*\(?-?\d{3}\)?\s*-?\d{3}\s*-?\d{4}$',
+                r"^\+?1?\s*\(?-?\d{3}\)?\s*-?\d{3}\s*-?\d{4}$",
                 message="Invalid phone number format. Try (123) 456-7890 or 1234567890."
             )
         ],
@@ -217,18 +217,18 @@ class SingleDateSelectForm(FlaskForm):
 class DataEditSubForm(Form):
     # make hidden in form
     id = IntegerField(
-        label='ID'
+        label="ID"
     )
     name = StringField(
-        label='Name'
+        label="Name"
     )
     arrival_time = TimeField(
-        label='Arrival Time',
-        format='%H:%M',
+        label="Arrival time",
+        format="%H:%M",
         validators=[InputRequired(message="Please specify a time for all fields.")],
     )
     duration = FloatField(
-        label='Duration (Hours)',
+        label="Duration (hours)",
         validators=[
             InputRequired(message="Please specify a duration for all fields."),
             NumberRange(min=0, max=24, message="Hours must be between 0.01 and 24.")
@@ -243,5 +243,51 @@ class DataEditForm(FlaskForm):
         FormField(DataEditSubForm)
     )
     submit = SubmitField(
-        label='Save changes'
+        label="Save changes"
+    )
+
+
+# for offsite.html
+class OffsiteDataForm(FlaskForm):
+    date = DateField(
+        label="Date",
+        format="%Y-%m-%d",
+        validators=[InputRequired(message="Please enter a date.")]
+    )
+    location = StringField(
+        label="Location",
+        validators=[InputRequired(message="Please enter a location.")],
+        render_kw={"placeholder": "ex: Perry Square"}
+    )
+    hours = FloatField(
+        label="Total volunteer hours",
+        validators=[
+            InputRequired(message="Please enter a value in the 'Hours' field."),
+            NumberRange(min=0, message="Hours must be greater than or equal to 0.")
+        ],
+        render_kw={
+            "placeholder": "0.0", "step": "0.1"
+        }
+    )
+    bikes = IntegerField(
+        label="Bikes out",
+        validators=[
+            InputRequired(message="Please enter a value in the 'Bikes' field."),
+            NumberRange(min=0, message="Bikes out must be greater than or equal to 0.")
+        ],
+        render_kw={"placeholder": "0"}
+    )
+    services = IntegerField(
+        label="Services performed",
+        validators=[InputRequired(message="Please enter a value in the 'Services' field."),
+            NumberRange(min=0, message="Services performed must greater than or equal to 0.")
+        ],
+        render_kw={"placeholder": "0"}
+    )
+    note = StringField(
+        label="Note",
+        validators=[Optional()]
+    )
+    submit = SubmitField(
+        label="Done"
     )

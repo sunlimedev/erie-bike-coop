@@ -21,9 +21,8 @@ from flask_login import LoginManager, login_user, login_required, logout_user, c
 
 from user import User
 from config import DEBUG_HOST, DEBUG_PORT, DATE_FORMAT, DATETIME_FORMAT, FLASK_SECRET_KEY
-from database import get_db, get_db_readonly, get_saved_volunteers, get_visitors, get_sign_out_list, get_volunteers, get_dates_with_logs
-from forms import VisitorForm, VolunteerSignInForm, AdminLogInForm, VolunteerSignOutForm, VolunteerAddForm, MultiDateSelectForm, SingleDateSelectForm, DataEditForm
-
+from database import get_db, get_db_readonly, get_saved_volunteers, get_visitors, get_sign_out_list, get_volunteers, get_dates_with_logs, get_db_tables
+from forms import VisitorForm, VolunteerSignInForm, AdminLogInForm, VolunteerSignOutForm, VolunteerAddForm, MultiDateSelectForm, SingleDateSelectForm, DataEditForm, OffsiteDataForm
 
 # ------------------ flask config --------------------------------------------------------------------------------------
 
@@ -495,12 +494,54 @@ def volunteer_add():
     return render_template("volunteer_add.html", form=form, volunteer_pairs=sorted(volunteer_pairs))
 
 
-# TODO: finish this
 # log offsite data
 @app.route("/admin/offsite", methods=["GET", "POST"])
 @login_required
 def offsite():
-    return redirect(url_for("admin_panel"))
+    # form
+    form = OffsiteDataForm()
+
+    # POST
+    if form.validate_on_submit():
+        # create a table for the offsite data if not present
+        if "offsite_log" not in get_db_tables():
+            with get_db() as (con, cur):
+                offsite_log_statement = f"""
+                    CREATE TABLE offsite_log (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        date TEXT NOT NULL,
+                        location TEXT NOT NULL,
+                        hours REAL NOT NULL,
+                        bikes INTEGER NOT NULL,
+                        services INTEGER NOT NULL,
+                        note TEXT
+                    );
+                """
+                cur.execute(offsite_log_statement)
+
+        # save data to database
+        with get_db() as (con, cur):
+            statement = f"""
+                INSERT INTO offsite_log (date, location, hours, bikes, services, note)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """
+            parameters = (
+                form.date.data.strftime(DATE_FORMAT),
+                form.location.data.strip(),
+                form.hours.data,
+                form.bikes.data,
+                form.services.data,
+                form.note.data.strip() if form.note.data.strip() else None
+            )
+            cur.execute(statement, parameters)
+
+        # show success notice on main page
+        flash(message=f"Data saved successfully.")
+        return redirect(url_for("admin_panel"))
+
+    # GET
+    form.date.data = datetime.today()
+    return render_template("offsite.html", form=form)
 
 
 # ------------------ API routes ----------------------------------------------------------------------------------------

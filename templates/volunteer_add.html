@@ -112,6 +112,9 @@
         nameInput.addEventListener('input', checkInputs);
         numberInput.addEventListener('input', checkInputs);
 
+        safety.addEventListener('input', checkInputs);
+        liability.addEventListener('input', checkInputs);
+
         reasonRadios.forEach(radio => {
             radio.addEventListener('change', checkInputs);
         });

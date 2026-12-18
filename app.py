@@ -24,6 +24,7 @@ from config import DEBUG_HOST, DEBUG_PORT, DATE_FORMAT, DATETIME_FORMAT, FLASK_S
 from database import get_db, get_db_readonly, get_saved_volunteers, get_visitors, get_sign_out_list, get_volunteers, get_dates_with_logs, get_db_tables
 from forms import VisitorForm, VolunteerSignInForm, AdminLogInForm, VolunteerSignOutForm, VolunteerAddForm, MultiDateSelectForm, SingleDateSelectForm, DataEditForm, OffsiteDataForm
 
+
 # ------------------ flask config --------------------------------------------------------------------------------------
 
 
@@ -569,6 +570,32 @@ def return_addr():
 
     reply = {"address": address}
     return jsonify(reply), 200
+
+
+# ------------------ special routes ------------------------------------------------------------------------------------
+
+
+# redirects a request that enters through the tailnet to the home page through the local ip address
+@app.get("/special/redirect")
+def special_redirect():
+    # debian trixie ethernet default name
+    interface = "eno1"
+
+    # create a socket so OS must provide file descriptor
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+    # kernel sys call to get network address
+    address = socket.inet_ntoa(
+        fcntl.ioctl(
+            s.fileno(),
+            0x8915,
+            struct.pack('256s', interface[:15].encode('utf-8')))
+        [20:24])
+
+    # clean up socket
+    s.close()
+
+    return redirect(f"https://{address}/", code=302)
 
 
 # ------------------ helper functions ----------------------------------------------------------------------------------

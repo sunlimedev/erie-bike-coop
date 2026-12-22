@@ -2,7 +2,14 @@
 # This program records visitor and volunteer information.
 # Volunteers have their time and volunteer reason collected to assist with obtaining grants and such.
 
-# Hours of visitors are not recorded
+# Hours of visitors are not recorded.
+
+# Web pages have a set structure. Pieces can be omitted where unnecessary. It is detailed below:
+# CHECKS - any action or verification that may need to happen prior to loading data
+# FORM - creation of the form object and any data manipulation
+# DATA - any data strictly necessary for both the POST and GET routes
+# POST - handling of a form submission
+# GET - serving the initial page
 
 
 # ------------------ imports -------------------------------------------------------------------------------------------
@@ -54,7 +61,7 @@ login_manager.login_message_category = "error"
 # home page to select visitor or volunteer with admin panel link in top right corner
 @app.get("/")
 def greeter():
-    # checks
+    # CHECKS
     if current_user.is_authenticated:
         logout_user()
 
@@ -65,7 +72,7 @@ def greeter():
 # visitor form with no hour tracking
 @app.route("/visitor/form", methods=["GET", "POST"])
 def visitor_form():
-    # form
+    # FORM
     form = VisitorForm()
 
     # POST
@@ -107,10 +114,10 @@ def volunteer_options():
 # volunteer form with hour tracking
 @app.route("/volunteer/form", methods=["GET", "POST"])
 def volunteer_form():
-    # form
+    # FORM
     form = VolunteerSignInForm()
 
-    # data
+    # DATA
     volunteers = get_saved_volunteers()
 
     volunteer_numbers = [volunteer["volunteer_number"] for volunteer in volunteers]
@@ -222,10 +229,10 @@ def volunteer_form():
 # volunteer sign out page
 @app.route("/volunteer/sign_out", methods=["GET", "POST"])
 def volunteer_sign_out():
-    # form
+    # FORM
     form = VolunteerSignOutForm()
 
-    # data
+    # DATA
     volunteers = get_sign_out_list()
     if len(volunteers) == 0:
         flash("There is no one to sign out.")
@@ -261,7 +268,7 @@ def volunteer_sign_out():
 # admin sign in page
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
-    # form
+    # FORM
     form = AdminLogInForm()
 
     # POST
@@ -293,7 +300,7 @@ def admin_panel():
 @app.get("/admin/daily_recap")
 @login_required
 def daily_recap():
-    # data
+    # DATA
     visitors = get_visitors()
     num_visitors = len(visitors)
     num_repairs = 0
@@ -327,10 +334,8 @@ def daily_recap():
 @app.route("/admin/data/view", methods=["GET", "POST"])
 @login_required
 def view_data():
-    # form
+    # FORM
     form = MultiDateSelectForm()
-
-    # data
     dates = get_dates_with_logs()
     form.dates.choices = [(date, date) for date in dates]
 
@@ -376,10 +381,8 @@ def view_data():
 @app.route("/admin/data/select", methods=["GET", "POST"])
 @login_required
 def select_edit_data():
-    # form
+    # FORM
     form = SingleDateSelectForm()
-
-    # data
     dates = get_dates_with_logs()
     form.date.choices = [(date, date) for date in dates]
 
@@ -400,7 +403,7 @@ def select_edit_data():
 @app.route("/admin/data/edit", methods=["GET", "POST"])
 @login_required
 def edit_data():
-    # data
+    # FORM
     date = request.args.get("date", f"{datetime.now().strftime('%Y-%m-%d')}")
     volunteers = get_volunteers([date])
 
@@ -412,9 +415,9 @@ def edit_data():
 
         volunteer["duration"] = volunteer.pop("hours")
 
-    # form
     form = DataEditForm(data={"items": volunteers})
 
+    # POST
     if form.validate_on_submit():
         # data comes in dict like {"items": [{}, {}, {}]}
         data = form.data["items"]
@@ -435,6 +438,7 @@ def edit_data():
         flash("Changes saved.")
         return redirect(url_for("admin_panel"))
 
+    # GET
     return render_template("edit_data.html", form=form, date=date)
 
 
@@ -442,10 +446,10 @@ def edit_data():
 @app.route("/admin/volunteer/add", methods=["GET", "POST"])
 @login_required
 def volunteer_add():
-    # form
+    # FORM
     form = VolunteerAddForm()
 
-    # data
+    # DATA
     volunteers = get_saved_volunteers()
 
     volunteer_numbers = [volunteer["volunteer_number"] for volunteer in volunteers]
@@ -499,7 +503,7 @@ def volunteer_add():
 @app.route("/admin/offsite", methods=["GET", "POST"])
 @login_required
 def offsite():
-    # form
+    # FORM
     form = OffsiteDataForm()
 
     # POST

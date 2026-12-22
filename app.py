@@ -545,60 +545,27 @@ def offsite():
     return render_template("offsite.html", form=form)
 
 
-# ------------------ API routes ----------------------------------------------------------------------------------------
+# ------------------ API routes ---------------------------------------------------------------------------------------- good
 
 
 # return the local network address of the server
 @app.get("/api/addr")
 def return_addr():
-    # debian trixie ethernet default name
-    interface = "eno1"
-
-    # create a socket so OS must provide file descriptor
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-
-    # kernel sys call to get network address
-    address = socket.inet_ntoa(
-        fcntl.ioctl(
-            s.fileno(),
-            0x8915,
-            struct.pack('256s', interface[:15].encode('utf-8')))
-        [20:24])
-
-    # clean up socket
-    s.close()
-
-    reply = {"address": address}
-    return jsonify(reply), 200
+    # reply with address string from function
+    return jsonify({"address": get_local_addr()}), 200
 
 
-# ------------------ special routes ------------------------------------------------------------------------------------
+# ------------------ special routes ------------------------------------------------------------------------------------ good
 
 
 # redirects a request that enters through the tailnet to the home page through the local ip address
 @app.get("/special/redirect")
 def special_redirect():
-    # debian trixie ethernet default name
-    interface = "eno1"
-
-    # create a socket so OS must provide file descriptor
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-
-    # kernel sys call to get network address
-    address = socket.inet_ntoa(
-        fcntl.ioctl(
-            s.fileno(),
-            0x8915,
-            struct.pack('256s', interface[:15].encode('utf-8')))
-        [20:24])
-
-    # clean up socket
-    s.close()
-
-    return redirect(f"https://{address}/", code=302)
+   # redirect user to address string from function
+   return redirect(f"https://{get_local_addr()}/", code=302)
 
 
-# ------------------ helper functions ----------------------------------------------------------------------------------
+# ------------------ helper functions ---------------------------------------------------------------------------------- good
 
 
 # admin data loader
@@ -612,7 +579,29 @@ def load_user(user_id: int = 1):
     return User(user_id=1, username=user["username"], hashed_password=user["password"])
 
 
-# ------------------ execution guard -----------------------------------------------------------------------------------
+# system call for local ip address
+def get_local_addr():
+    # debian trixie ethernet default name
+    interface = "eno1"
+
+    # create a socket so OS must provide file descriptor
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+    # kernel sys call to get network address
+    address = socket.inet_ntoa(
+        fcntl.ioctl(
+            s.fileno(),
+            0x8915,
+            struct.pack('256s', interface[:15].encode('utf-8')))
+        [20:24])
+
+    # clean up socket
+    s.close()
+
+    return address
+
+
+# ------------------ execution guard ----------------------------------------------------------------------------------- good
 
 
 # debug server when invoked directly
